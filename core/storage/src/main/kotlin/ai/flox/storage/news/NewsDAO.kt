@@ -15,4 +15,10 @@ interface NewsDAO : BaseDAO {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdate(vararg news: NewsArticleEntity)
+
+    @Query("UPDATE article SET isBookmarked = :bookmarked WHERE id = :id")
+    suspend fun setBookmarked(id: String, bookmarked: Boolean)
+
+    @Query("DELETE FROM article WHERE publishedAt < :cutoff")
+    suspend fun deleteOlderThan(cutoff: Long)
 }

@@ -14,6 +14,7 @@ import ai.flox.state.Resource
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
 @HiltViewModel
@@ -30,6 +31,7 @@ class HomeScreenViewModel @Inject constructor(
         return when (action) {
 
             is HomeAction.RecentNewsRendered -> {
+                runBlocking { newsRepository.clearOldArticles() }
                 state.withFlowEffect(merge(newsRepository.refreshNews(), newsRepository.getNews()))
             }
 
@@ -52,6 +54,23 @@ class HomeScreenViewModel @Inject constructor(
                         }
                         state.copy(recentNewsList = map.toMap()).noEffect()
                     } ?: state.noEffect()
+                } else {
+                    state.noEffect()
+                }
+            }
+
+            is HomeAction.ToggleBookmark -> {
+                state.withFlowEffect(
+                    newsRepository.setBookmark(action.item, !action.item.isBookmarked)
+                )
+            }
+
+            is HomeAction.UpdateArticles -> {
+                if (action.resource is Resource.Success) {
+                    val res = action.resource as Resource.Success<NewsItem>
+                    state.copy(
+                        recentNewsList = state.recentNewsList?.plus(res.data.id to res.data)
+                    ).noEffect()
                 } else {
                     state.noEffect()
                 }

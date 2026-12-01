@@ -11,4 +11,5 @@ data class NewsItem(
     val urlToImage: String? = null,
     val publishedAt: Date? = null,
     val id: String = UUID.randomUUID().toString(),
+    val isBookmarked: Boolean = false,
 )

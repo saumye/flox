@@ -7,6 +7,7 @@ import ai.flox.home.model.NewsItem
 import ai.flox.state.Action
 import ai.flox.state.State
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,6 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,6 +49,8 @@ fun NewsListScreen(
     LaunchedEffect(Unit) {
         store.dispatch(HomeAction.RecentNewsRendered)
     }
+    var bookmarkedOnly by remember { mutableStateOf(false) }
+    val articles = state.recentNewsList!!.values.filter { !bookmarkedOnly || it.isBookmarked }
     ConstraintLayout(modifier = Modifier.fillMaxSize()) {
         val (messages) = createRefs()
         val listState = rememberLazyListState()
@@ -62,8 +68,27 @@ fun NewsListScreen(
                         height = Dimension.fillToConstraints
                     }
             ) {
-                items(it.values.toList()) { item ->
-                    item.urlToImage?.let {  NewsArticle(item) }
+                item {
+                    Text(
+                        text = if (bookmarkedOnly) "Show all" else "Show bookmarked",
+                        modifier = Modifier
+                            .padding(8.dp)
+                            .clickable { bookmarkedOnly = !bookmarkedOnly }
+                    )
+                }
+                items(articles) { item ->
+                    item.urlToImage?.let {
+                        NewsArticle(
+                            message = item,
+                            onBookmark = { article ->
+                                store.dispatch(
+                                    HomeAction.ToggleBookmark(
+                                        article.copy(isBookmarked = !article.isBookmarked)
+                                    )
+                                )
+                            }
+                        )
+                    }
                 }
             }
         } ?:  CircularProgressIndicator(
@@ -86,7 +111,8 @@ fun NewsListScreen(
 
 @Composable
 fun NewsArticle(
-    message: NewsItem
+    message: NewsItem,
+    onBookmark: (NewsItem) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -112,6 +138,13 @@ fun NewsArticle(
                     fontWeight = FontWeight.Bold
                 )
             }
+            Text(
+                text = if (message.isBookmarked) "\u2605" else "\u2606",
+                color = Color.Yellow,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .clickable { onBookmark(message) }
+            )
 
         }
     }

@@ -8,6 +8,10 @@ sealed interface HomeAction : Action {
         override val componentIdentifier = HomeIds.RecentNews
     }
 
+    data class ToggleBookmark(val item: NewsItem) : Action.UI.ClickedEvent, HomeAction {
+        override val componentIdentifier = HomeIds.BtnBookmark
+    }
+
     //Chat
     data class CreateOrUpdateArticles(override val resource: Resource<List<NewsItem>>) :
         Action.Data.LoadData<List<NewsItem>>, HomeAction
@@ -24,4 +28,5 @@ sealed interface HomeAction : Action {
 
 object HomeIds {
     const val RecentNews = "RecentNews"
+    const val BtnBookmark = "BtnBookmark"
 }

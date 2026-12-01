@@ -1,6 +1,7 @@
 package ai.flox.home.data
 
 import ai.flox.home.model.HomeAction
+import ai.flox.home.model.NewsItem
 import ai.flox.network.NetworkResource
 import ai.flox.network.newsapi.NewsService
 import ai.flox.state.Resource
@@ -37,5 +38,21 @@ class NewsRepository @Inject constructor(
         }.flowOn(Dispatchers.IO).catch {
             emit(HomeAction.LoadArticles(Resource.Failure(Exception(it))))
         }
+    }
+
+    suspend fun clearOldArticles() {
+        val cutoff = System.currentTimeMillis() - CACHE_DAYS * 24 * 60 * 60 * 1000
+        newsDAO.deleteOlderThan(cutoff)
+    }
+
+    fun setBookmark(item: NewsItem, bookmarked: Boolean): Flow<HomeAction> {
+        return flow {
+            newsDAO.setBookmarked(item.id, bookmarked)
+            emit(HomeAction.UpdateArticles(Resource.Success(item.copy(isBookmarked = bookmarked))))
+        }.flowOn(Dispatchers.IO)
+    }
+
+    companion object {
+        private const val CACHE_DAYS = 30
     }
 }

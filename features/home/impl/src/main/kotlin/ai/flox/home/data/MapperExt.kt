@@ -6,21 +6,22 @@ import ai.flox.storage.news.NewsArticleEntity
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.UUID
 
 val dateConvertor = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssX", Locale.US)
 
 fun Article.toDomain() = NewsItem(
     title = this.title, description = this.description, source = this.source?.name,
-    url = this.url, urlToImage = this.urlToImage, publishedAt = dateConvertor.parse(publishedAt) ?: Date(System.currentTimeMillis())
+    url = this.url, urlToImage = this.urlToImage, publishedAt = dateConvertor.parse(publishedAt) ?: Date(System.currentTimeMillis()),
+    id = this.url.hashCode().toString()
 )
 
 fun NewsArticleEntity.toDomain() = NewsItem(
     title = this.title, description = this.description, source = this.source,
-    url = this.url, urlToImage = this.urlToImage, publishedAt = publishedAt?.let { Date(it) } ?:Date(System.currentTimeMillis())
+    url = this.url, urlToImage = this.urlToImage, publishedAt = publishedAt?.let { Date(it) } ?:Date(System.currentTimeMillis()),
+    id = this.id, isBookmarked = this.isBookmarked
 )
 
 fun NewsItem.toLocal() = NewsArticleEntity(
     title = this.title, description = this.description, source = this.source, publishedAt = publishedAt?.time,
-    url = this.url, urlToImage = this.urlToImage, id = UUID.randomUUID().toString()
+    url = this.url, urlToImage = this.urlToImage, id = this.id, isBookmarked = this.isBookmarked
 )

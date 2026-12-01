@@ -25,4 +25,7 @@ data class NewsArticleEntity(
 
     @ColumnInfo(name = "id")
     val id: String,
+
+    @ColumnInfo(name = "isBookmarked")
+    val isBookmarked: Boolean = false,
 )
