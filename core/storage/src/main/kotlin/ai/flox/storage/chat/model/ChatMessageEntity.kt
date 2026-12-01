@@ -21,4 +21,5 @@ data class ChatMessageEntity(
     @ColumnInfo(name = "timestamp") val timestamp: Long,
     @ColumnInfo(name = "conversationId", index = true) val conversationId: String,
     @PrimaryKey @ColumnInfo(name = "id", index = true) val id: String,
+    @ColumnInfo(name = "messageState") val messageState: Int,
 )
